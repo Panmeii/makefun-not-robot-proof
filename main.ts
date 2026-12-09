@@ -46,6 +46,13 @@ function main(): void {
   if (sentences !== 1) failures.push(`expected exactly 1 sentence, found ${sentences}`);
   if (body !== ENTRY) failures.push("entry body differs from the intended line");
 
+  // Parent revision: independent word count (regex match instead of split)
+  // must agree with countWords, and the line must keep its human anchor —
+  // the first-person apology that proves a person, not a script, wrote it.
+  const wordsByMatch = (body.match(/\S+/g) ?? []).length;
+  if (wordsByMatch !== words) failures.push(`word counts disagree: split=${words} match=${wordsByMatch}`);
+  if (!/\bapologized\b/i.test(body)) failures.push("entry lost its human anchor (apologized)");
+
   if (failures.length > 0) {
     console.error("VERIFICATION FAILED:");
     for (const f of failures) console.error(` - ${f}`);
